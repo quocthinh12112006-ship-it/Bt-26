@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bài Tập 26 - Game Kiểm Tra Tốc Độ Phản Xạ</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
+        body { background: #0f172a; color: #f8fafc; padding: 15px; }
+        .top-nav { max-width: 900px; margin: 0 auto 15px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+        .top-nav a { color: #38bdf8; text-decoration: none; font-weight: bold; }
+        .wrapper { max-width: 900px; margin: 0 auto; background: #1e293b; border-radius: 14px; padding: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.4); }
+        h1 { text-align: center; color: #38bdf8; margin-bottom: 15px; font-size: 1.5rem; }
+        
+        .controls { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; align-items: center; margin-bottom: 15px; background: #334155; padding: 12px; border-radius: 10px; }
+        button, select, input { padding: 8px 14px; border-radius: 6px; border: none; font-size: 0.95rem; }
+        button { cursor: pointer; font-weight: bold; transition: 0.2s; }
+        .btn-start { background: #22c55e; color: #052e16; }
+        .btn-start:hover { background: #16a34a; color: white; }
+        .btn-color { background: #a855f7; color: white; }
+        .btn-player { background: #3b82f6; color: white; }
+        
+        .player-banner { display: none; text-align: center; background: #0284c7; color: white; padding: 8px; border-radius: 8px; margin-bottom: 12px; font-weight: bold; }
+
+        .stats-bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; text-align: center; margin-bottom: 15px; }
+        .stat-box { background: #0f172a; padding: 10px; border-radius: 8px; border: 1px solid #334155; }
+        .stat-box span { display: block; font-size: 0.8rem; color: #94a3b8; }
+        .stat-box strong { font-size: 1.25rem; color: #facc15; }
+
+        #game-board {
+            width: 100%;
+            height: 360px;
+            background: #e2e8f0;
+            border-radius: 12px;
+            position: relative;
+            overflow: hidden;
+            border: 3px solid #475569;
+            transition: background-color 0.3s;
+            user-select: none;
+        }
+
+        #target {
+            width: 58px;
+            height: 58px;
+            background: radial-gradient(circle at 30% 30%, #ef4444, #991b1b);
+            border: 3px solid white;
+            border-radius: 50%;
+            position: absolute;
+            top: 150px;
+            left: 150px;
+            cursor: pointer;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.35);
+        }
+
+        #overlay-msg {
+            position: absolute;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.82);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .leaderboard { margin-top: 20px; background: #0f172a; padding: 15px; border-radius: 10px; }
+        .leaderboard h3 { color: #facc15; margin-bottom: 10px; }
+        table { width: 100%; border-collapse: collapse; text-align: left; font-size: 0.92rem; }
+        th, td { padding: 8px 10px; border-bottom: 1px solid #1e293b; }
+        th { color: #94a3b8; }
+    </style>
+</head>
+<body>
+    <div class="top-nav">
+        <a href="trangchu.html">← Quay lại Trang chủ BT26</a>
+        <a href="huongdan.html">📖 Hướng dẫn & Mô tả</a>
+    </div>
+
+    <div class="wrapper">
+        <h1>🎯 GAME KIỂM TRA TỐC ĐỘ PHẢN XẠ CLICK CHUỘT</h1>
+
+        <div class="controls">
+            <input type="text" id="player-name" placeholder="Tên người chơi..." value="Cao Đặng Quốc Thịnh">
+            <select id="time-select" title="Chọn thời gian chơi">
+                <option value="15">Thời gian: 15 giây</option>
+                <option value="30" selected>Thời gian: 30 giây</option>
+                <option value="45">Thời gian: 45 giây</option>
+                <option value="60">Thời gian: 60 giây</option>
+            </select>
+            <button class="btn-start" onclick="startGame()">▶ Bắt đầu chơi</button>
+            <button class="btn-color" onclick="changeRandomBg()">🎨 Đổi màu nền</button>
+            <button class="btn-player" onclick="togglePlayerInfo()">👤 Người chơi</button>
+        </div>
+
+        <div id="player-info-box" class="player-banner">
+            Sinh viên thực hiện: Cao Đặng Quốc Thịnh — Mã số SV: <span id="mssv-text">241A010788</span>
+        </div>
+
+        <div class="stats-bar">
+            <div class="stat-box"><span>Cấp độ hiện tại</span><strong id="ui-level">Level 1 (Chậm)</strong></div>
+            <div class="stat-box"><span>Điểm số</span><strong id="ui-score">0</strong></div>
+            <div class="stat-box"><span>Mốc lên Level (&gt;2/3 Max)</span><strong id="ui-target-score">&gt;10 / 15</strong></div>
+            <div class="stat-box"><span>Thời gian còn lại</span><strong id="ui-time">30s</strong></div>
+        </div>
+
+        <div id="game-board">
+            <div id="target" onclick="hitTarget()">CLICK</div>
+            <div id="overlay-msg">
+                <h2 id="overlay-title">Sẵn sàng thử thách phản xạ?</h2>
+                <p id="overlay-desc" style="margin-top:8px; color:#cbd5e1;">Chọn thời gian và bấm <strong>Bắt đầu chơi</strong>. Đạt hơn 2/3 điểm Max mỗi Level để thăng cấp!</p>
+            </div>
+        </div>
+
+        <div class="leaderboard">
+            <h3>🏆 BẢNG XẾP HẠNG TOP 5 NGƯỜI CHƠI TỐT NHẤT</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Hạng</th>
+                        <th>Người chơi</th>
+                        <th>Cấp độ đạt</th>
+                        <th>Tổng điểm</th>
+                    </tr>
+                </thead>
+                <tbody id="top5-body"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        const LEVELS = {
+            1: { name: "Level 1 (Chậm)", speed: 1200, maxScore: 15, passScore: 10 },
+            2: { name: "Level 2 (Trung bình)", speed: 800, maxScore: 30, passScore: 20 },
+            3: { name: "Level 3 (Nhanh)", speed: 500, maxScore: 50, passScore: 999 }
+        };
+
+        let score = 0;
+        let currentLevel = 1;
+        let timeLeft = 30;
+        let isPlaying = false;
+        let timerInterval = null;
+        let moveInterval = null;
+
+        const board = document.getElementById("game-board");
+        const target = document.getElementById("target");
+        const overlay = document.getElementById("overlay-msg");
+
+        function changeRandomBg() {
+            const colors = ["#e2e8f0", "#fef3c7", "#dcfce7", "#dbeafe", "#fae8ff", "#ffe4e6", "#ccfbf1", "#f3e8ff"];
+            board.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+        }
+
+        function togglePlayerInfo() {
+            const box = document.getElementById("player-info-box");
+            box.style.display = box.style.display === "block" ? "none" : "block";
+        }
+
+        function moveTarget() {
+            if (!isPlaying) return;
+            const maxX = board.clientWidth - target.offsetWidth - 10;
+            const maxY = board.clientHeight - target.offsetHeight - 10;
+            target.style.left = Math.max(5, Math.floor(Math.random() * maxX)) + "px";
+            target.style.top = Math.max(5, Math.floor(Math.random() * maxY)) + "px";
+        }
+
+        function updateUI() {
+            const lv = LEVELS[currentLevel];
+            document.getElementById("ui-level").textContent = lv.name;
+            document.getElementById("ui-score").textContent = score;
+            document.getElementById("ui-target-score").textContent = currentLevel < 3
+                ? `>${lv.passScore} / ${lv.maxScore}`
+                : `Max (${lv.maxScore})`;
+            document.getElementById("ui-time").textContent = timeLeft + "s";
+        }
+
+        function setLevelSpeed(lvNum) {
+            currentLevel = lvNum;
+            clearInterval(moveInterval);
+            moveTarget();
+            moveInterval = setInterval(moveTarget, LEVELS[currentLevel].speed);
+            updateUI();
+        }
+
+        function startGame() {
+            clearInterval(timerInterval);
+            clearInterval(moveInterval);
+            score = 0;
+            currentLevel = 1;
+            timeLeft = parseInt(document.getElementById("time-select").value);
+            isPlaying = true;
+            overlay.style.display = "none";
+            target.style.display = "flex";
+            target.style.pointerEvents = "auto";
+            setLevelSpeed(1);
+
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                updateUI();
+                if (timeLeft <= 0) endGame();
+            }, 1000);
+        }
+
+        function hitTarget() {
+            if (!isPlaying) return;
+            score++;
+            if (currentLevel === 1 && score > LEVELS[1].passScore) {
+                setLevelSpeed(2);
+            } else if (currentLevel === 2 && score > LEVELS[2].passScore) {
+                setLevelSpeed(3);
+            } else {
+                updateUI();
+            }
+            moveTarget();
+        }
+
+        function endGame() {
+            isPlaying = false;
+            clearInterval(timerInterval);
+            clearInterval(moveInterval);
+            target.style.pointerEvents = "none";
+            target.style.display = "none";
+
+            const playerName = document.getElementById("player-name").value.trim() || "Cao Đặng Quốc Thịnh";
+            saveTop5(playerName, LEVELS[currentLevel].name, score);
+
+            document.getElementById("overlay-title").textContent = "⏰ HẾT GIỜ! TRÒ CHƠI KẾT THÚC";
+            document.getElementById("overlay-desc").innerHTML = `
+                Người chơi: <strong>${playerName}</strong><br>
+                Cấp độ cao nhất đạt được: <strong>${LEVELS[currentLevel].name}</strong><br>
+                <span style="font-size:1.3rem; color:#facc15;">Tổng số điểm đạt được: <strong>${score} điểm</strong></span>
+            `;
+            overlay.style.display = "flex";
+        }
+
+        function saveTop5(name, levelName, finalScore) {
+            let list = JSON.parse(localStorage.getItem("bt26_top5")) || [];
+            list.push({ name, levelName, score: finalScore });
+            list.sort((a, b) => b.score - a.score);
+            list = list.slice(0, 5);
+            localStorage.setItem("bt26_top5", JSON.stringify(list));
+            renderTop5();
+        }
+
+        function renderTop5() {
+            const list = JSON.parse(localStorage.getItem("bt26_top5")) || [];
+            const tbody = document.getElementById("top5-body");
+            if (list.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="4" style="color:#94a3b8;">Chưa có dữ liệu. Hãy chơi để ghi danh Top 5!</td></tr>`;
+                return;
+            }
+            tbody.innerHTML = list.map((item, idx) => `
+                <tr>
+                    <td>#${idx + 1}</td>
+                    <td><strong>${item.name}</strong></td>
+                    <td>${item.levelName}</td>
+                    <td style="color:#22c55e; font-weight:bold;">${item.score} điểm</td>
+                </tr>
+            `).join("");
+        }
+
+        renderTop5();
+    </script>
+</body>
+</html>
