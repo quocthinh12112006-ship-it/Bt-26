@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hướng Dẫn & Mô Tả Trò Chơi - BT26</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
+        body { background: #f1f5f9; color: #1e293b; line-height: 1.7; }
+        header { background: #1e3a8a; color: white; padding: 15px 5%; display: flex; justify-content: space-between; align-items: center; }
+        header a { color: white; text-decoration: none; background: rgba(255,255,255,0.15); padding: 7px 14px; border-radius: 6px; }
+        .container { max-width: 850px; margin: 25px auto; background: white; padding: 28px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.06); }
+        h1 { color: #1e3a8a; margin-bottom: 15px; }
+        h2 { color: #2563eb; margin: 18px 0 8px; font-size: 1.15rem; }
+        ul { margin-left: 22px; }
+        .btn-play { display: inline-block; margin-top: 20px; padding: 11px 20px; background: #16a34a; color: white; text-decoration: none; border-radius: 8px; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <header>
+        <strong>📖 Hướng Dẫn & Mô Tả Trò Chơi</strong>
+        <a href="trangchu.html">← Về Trang chủ BT26</a>
+    </header>
+    <main class="container">
+        <h1>Game Kiểm Tra Tốc Độ Phản Xạ Click Chuột (Nâng cấp 2)</h1>
+        <p>Trò chơi giúp rèn luyện tốc độ phản xạ mắt và tay thông qua việc click chính xác vào mục tiêu xuất hiện ngẫu nhiên trên màn hình trong thời gian giới hạn.</p>
+
+        <h2>1. Các chức năng điều khiển</h2>
+        <ul>
+            <li><strong>Đổi màu nền ngẫu nhiên:</strong> Thay đổi màu nền khu vực chơi ngay lập tức.</li>
+            <li><strong>Nút Người chơi:</strong> Hiển thị thông tin Họ tên và Mã số sinh viên (241A010788).</li>
+            <li><strong>Thời gian chạy ngược tùy chọn:</strong> Người chơi chọn mức thời gian (15s, 30s, 45s hoặc 60s) trước khi bấm <em>Bắt đầu chơi</em>.</li>
+        </ul>
+
+        <h2>2. Hệ thống 3 Levels & Quy tắc lên cấp</h2>
+        <ul>
+            <li><strong>Level 1 (Tốc độ chậm):</strong> Mục tiêu nhảy vị trí mỗi 1.2 giây. Điểm tối đa (Max): <strong>15 điểm</strong>. Đạt <strong>&gt; 10 điểm</strong> (hơn 2/3 điểm Max) sẽ tự động thăng cấp lên Level 2.</li>
+            <li><strong>Level 2 (Tốc độ trung bình):</strong> Mục tiêu nhảy vị trí mỗi 0.8 giây. Điểm tối đa (Max): <strong>30 điểm</strong>. Đạt <strong>&gt; 20 điểm</strong> (hơn 2/3 điểm Max) sẽ tự động thăng cấp lên Level 3.</li>
+            <li><strong>Level 3 (Tốc độ nhanh):</strong> Mục tiêu nhảy vị trí mỗi 0.5 giây để thử thách phản xạ cực đại.</li>
+        </ul>
+
+        <h2>3. Kết thúc & Bảng xếp hạng Top 5</h2>
+        <ul>
+            <li>Khi đồng hồ đếm ngược về <strong>0</strong>, toàn bộ thao tác click mục tiêu bị khóa và hệ thống hiển thị tổng điểm đạt được.</li>
+            <li>Hệ thống tự động lưu lại thông tin <strong>5 người chơi tốt nhất</strong> vào trình duyệt (LocalStorage).</li>
+        </ul>
+
+        <a href="241A010788bt26.html" class="btn-play">▶ Vào Chơi Ngay</a>
+    </main>
+</body>
+</html>
